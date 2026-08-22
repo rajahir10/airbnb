@@ -1,0 +1,121 @@
+<% layout("/layouts/boilerplate")%>
+
+<div class="col-8 offset-3">
+  <h1> Listing details</h1>
+</div>
+
+<div class="card listing-card col-6 offset-3 show-card">
+  <img src="<%= lists.image.url %>" class="card-img-top" alt="image">
+  <div class="card-body">
+    <p class="card-text mt-3">
+      <p><i>Owned by <%= lists.owner.username %> </i></p>
+      <b><%= lists.title %></b>
+      <p><%= lists.description%></p>
+      &#8377;<%= lists.price %><br>
+      <%= lists.location %><br>
+      <%= lists.country%><br>
+    </p>
+  </div>
+</div>
+
+<% if(curruser && curruser._id.equals(lists.owner._id))  { %>
+<div class="btns">
+  <a href="/listings/<%=lists._id%>/edit" class="btn btn-dark col-1 offset-3 edit-btn">edit</a>
+
+  <form method="POST" action="/listings/<%= lists._id%>?_method=DELETE">
+    <button class="btn btn-dark offset-5">delete</button>
+  </form>
+</div>
+
+<% } %>
+
+<% if(curruser)  {%>
+
+<form method="POST" action="/listings/<%= lists._id%>/reviews">
+
+  <div class="mb-3 mt-3">
+    <hr>
+    <h3>Leave a review</h3>
+    <br>
+    <label class="form-label">Rating</label>
+  
+
+  <fieldset class="starability-basic">
+  <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]" value="0" checked aria-label="No rating." />
+  <input type="radio" id="first-rate1" name="review[rating]" value="1" />
+  <label for="first-rate1" title="Terrible">1 star</label>
+  <input type="radio" id="first-rate2" name="review[rating]" value="2" />
+  <label for="first-rate2" title="Not good">2 stars</label>
+  <input type="radio" id="first-rate3" name="review[rating]" value="3" />
+  <label for="first-rate3" title="Average">3 stars</label>
+  <input type="radio" id="first-rate4" name="review[rating]" value="4" />
+  <label for="first-rate4" title="Very good">4 stars</label>
+  <input type="radio" id="first-rate5" name="review[rating]" value="5" />
+  <label for="first-rate5" title="Amazing">5 stars</label>
+</fieldset>
+</div>
+  <div class="mb-3 mt-3">
+    <label class="form-label">comment</label>
+    <textarea type="text"
+       name="review[comment]" 
+       class="form-control"
+       rows="5"
+       cols="17" 
+       placeholder="write your review"
+       required></textarea>
+       <div class="invalid-feedback">plese enter comment</div>
+  </div>
+
+  <button  class="btn btn-outline-dark"> submit</button>
+    
+</form>
+<% } %>
+
+<br>
+<% if(lists.reviews.length > 0) { %>
+
+
+<h4>All reviews</h4>
+
+<div class="row">
+
+<% for( review of lists.reviews) { %>
+
+<div class="card col-5 ms-3 mb-3">
+  <div class="card-body">
+    <h4 class="card-title">
+        <%= review.author ? review.author.username : "unknown user" %>
+    </h4>
+    <p class="card-text"><%= review.comment %></p> 
+     <p class="starability-result" data-rating="<%= review.rating %>">
+    </p> 
+
+    <% if(curruser && curruser._id.equals(review.author._id)) { %>
+      <form method="POST" action="/listings/<%= lists._id%>/reviews/<%=review._id%>?_method=DELETE" class="mb-3">
+        <button class="btn btn-dark ">delete</button>
+      </form>
+    <% } %>
+
+  </div>
+</div>
+
+<% } %>
+
+</div>
+<% } %>
+
+<div class="col-8 offset-3 mb-3">
+ <div class="col-3">
+    <h3>where's the place</h3><br>
+    <div id="map"></div>
+ </div>
+</div>
+
+<script>
+    const coordinates = <%- JSON.stringify(lists.geometry.coordinates) %>;
+     const title = <%- JSON.stringify(lists.title) %>;
+    const listingLocation = <%- JSON.stringify(lists.location) %>;
+    const country = <%- JSON.stringify(lists.country) %>;
+    const price = <%- JSON.stringify(lists.price) %>;
+</script>
+
